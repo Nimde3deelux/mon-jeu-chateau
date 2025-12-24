@@ -1,0 +1,42 @@
+// --- CHARGEMENT DES MODÈLES ---
+const loader = new GLTFLoader();
+
+// 1. Chargement du Château (Le décor)
+loader.load('assets/chateau.glb', (gltf) => {
+    const chateau = gltf.scene;
+    chateau.scale.set(1, 1, 1); // Ajuste la taille si besoin
+    scene.add(chateau);
+    
+    // On parcourt le décor pour qu'il reçoive des ombres
+    chateau.traverse(node => {
+        if (node.isMesh) node.receiveShadow = true;
+    });
+}, undefined, (error) => console.error(error));
+
+// 2. Chargement du Squelette (L'ennemi)
+let mixer; // Pour les animations
+loader.load('assets/squelette.glb', (gltf) => {
+    const squelette = gltf.scene;
+    squelette.position.set(5, 0, -10); // Place-le un peu plus loin
+    squelette.castShadow = true;
+    scene.add(squelette);
+
+    // Gérer l'animation du squelette
+    if (gltf.animations.length > 0) {
+        mixer = new THREE.AnimationMixer(squelette);
+        const action = mixer.clipAction(gltf.animations[0]); // Joue la 1ère animation (souvent "Idle" ou "Walk")
+        action.play();
+    }
+});const clock = new THREE.Clock(); // Ajoute ça avant la fonction animate
+
+function animate() {
+    requestAnimationFrame(animate);
+    const delta = clock.getDelta(); // Temps écoulé
+
+    // Mise à jour de l'animation du squelette
+    if (mixer) mixer.update(delta);
+
+    // ... (le reste de ton code de déplacement reste identique)
+    
+    renderer.render(scene, camera);
+}
